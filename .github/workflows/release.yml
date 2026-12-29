@@ -1,0 +1,116 @@
+name: Release
+
+# Builds the downloads. Pushing a tag such as v0.1.0 also makes a draft release with them, which
+# a person publishes. The label "try release" on a pull request only builds and tries them.
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    types: [labeled, synchronize]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.event_name == 'push' || contains(github.event.pull_request.labels.*.name, 'try release')
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            targets: x86_64-unknown-linux-musl aarch64-unknown-linux-musl
+          - os: macos-latest
+            targets: aarch64-apple-darwin x86_64-apple-darwin
+          - os: windows-latest
+            targets: x86_64-pc-windows-msvc
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    env:
+      TARGETS: ${{ matrix.targets }}
+      # The program then runs without anything else installed
+      CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: -C target-feature=+crt-static
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: The tag must match the version
+        if: github.event_name == 'push'
+        run: grep -qx "version = \"${GITHUB_REF_NAME#v}\"" Cargo.toml
+      - name: Build
+        run: |
+          rustup target add $TARGETS
+          build=build
+          # Zig compiles the C parts for Linux on both kinds of processors
+          if [ "$RUNNER_OS" = Linux ]; then
+            python3 -m venv "$RUNNER_TEMP/zig"
+            . "$RUNNER_TEMP/zig/bin/activate"
+            pip install --quiet cargo-zigbuild
+            build=zigbuild
+          fi
+          for target in $TARGETS; do cargo $build --release --locked --target "$target"; done
+      - name: Try them
+        run: |
+          pip install --quiet pytest
+          if [ "$RUNNER_OS" = Linux ]; then sudo apt-get update -qq && sudo apt-get install -qq -y qemu-user >/dev/null; fi
+          for target in $TARGETS; do
+            with=
+            [ "$target" != aarch64-unknown-linux-musl ] || with=qemu-aarch64
+            $with "target/$target/release/mutebug" --version
+            # A complete check of a sample. It ends with 1, because its tests miss something
+            code=0
+            (cd tests/samples/python && $with "../../../target/$target/release/mutebug" --all src) > said.txt || code=$?
+            head -3 said.txt
+            [ "$code" = 1 ] && grep -q 'breaks went unnoticed' said.txt
+          done
+      - name: Pack
+        run: |
+          python3 scripts/notices.py > NOTICES.md
+          mkdir packed
+          for target in $TARGETS; do
+            name="mutebug-$target"
+            mkdir "$name"
+            cp LICENSE.md NOTICES.md README.md "$name"
+            if [ "$RUNNER_OS" = Windows ]; then
+              cp "target/$target/release/mutebug.exe" "$name"
+              7z a -bso0 "packed/$name.zip" "$name"
+            else
+              cp "target/$target/release/mutebug" "$name"
+              tar -czf "packed/$name.tar.gz" "$name"
+            fi
+          done
+          ls -l packed
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packed-${{ matrix.os }}
+          path: packed
+          retention-days: 7
+
+  draft:
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: packed-*
+          merge-multiple: true
+          path: packed
+      - name: Make a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd packed
+          sha256sum * > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --title "MuteBug ${GITHUB_REF_NAME#v}" --generate-notes *

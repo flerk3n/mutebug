@@ -1,0 +1,35 @@
+name: Something is wrong
+description: MuteBug gave a wrong answer, stopped, or was too slow
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What went wrong?
+      options:
+        - It says no test noticed, but a test does fail when I make that change
+        - It says a test noticed, but none does
+        - It stopped with an error
+        - It is too slow
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What happened, and what did you expect?
+      description: If you can, add the line of code and the test. Leave out anything private.
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: What MuteBug printed
+      render: text
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: The output of `mutebug --version`, your system, and your version of Vitest, Jest or pytest
+      placeholder: mutebug 0.1.0, Windows 11, Vitest 4.1
+    validations:
+      required: true

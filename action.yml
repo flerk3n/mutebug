@@ -1,0 +1,136 @@
+name: MuteBug
+description: Shows which bugs in a pull request the tests would miss
+author: MuteBug
+branding:
+  icon: bell-off
+  color: red
+
+inputs:
+  directory:
+    description: Folder to look at, for repositories that hold several projects
+    default: .
+  base:
+    description: Commit or branch to compare with. Leave empty for exactly what the pull request changes
+    default: ""
+  python:
+    description: Python program to run the tests with. Leave empty to find it
+    default: ""
+  comment:
+    description: Whether to comment on the pull request. Needs the permission "pull-requests; write"
+    default: "true"
+  fail-on:
+    description: 'When this step fails: "never", "weak-check" (tests saw a difference and still passed) or "any"'
+    default: never
+  token:
+    description: Token to comment with
+    default: ${{ github.token }}
+
+outputs:
+  unnoticed:
+    description: How many of the breaks no test noticed
+    value: ${{ steps.check.outputs.unnoticed }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install MuteBug
+      shell: bash
+      env:
+        ACTION: ${{ github.action_path }}
+        REPOSITORY: ${{ github.action_repository }}
+        REF: ${{ github.action_ref }}
+        GH_TOKEN: ${{ inputs.token }}
+      run: |
+        set -euo pipefail
+        case "$RUNNER_OS-$RUNNER_ARCH" in
+          Linux-X64) file=mutebug-x86_64-unknown-linux-musl.tar.gz ;;
+          Linux-ARM64) file=mutebug-aarch64-unknown-linux-musl.tar.gz ;;
+          macOS-X64) file=mutebug-x86_64-apple-darwin.tar.gz ;;
+          macOS-ARM64) file=mutebug-aarch64-apple-darwin.tar.gz ;;
+          Windows-X64) file=mutebug-x86_64-pc-windows-msvc.zip ;;
+          *) file= ;;
+        esac
+        cd "$RUNNER_TEMP"
+        # Only a version such as v0.1.0 has downloads. Anything else, such as a branch, may hold
+        # newer code, so it is built here, which takes a minute or two
+        if [[ "$REF" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] && [ -n "$file" ] &&
+          gh release download "$REF" --repo "$REPOSITORY" --pattern "$file" --clobber; then
+          case "$file" in *.zip) unzip -qo "$file" ;; *) tar -xzf "$file" ;; esac
+          mkdir -p mutebug/bin
+          mv "${file%%.*}"/mutebug* mutebug/bin/
+        else
+          cargo install --quiet --locked --path "$ACTION" --root "$RUNNER_TEMP/mutebug"
+        fi
+
+    # Values go through `env`, never straight into the script, so that a branch or folder name
+    # can't be run as a command
+    - name: Find what the tests miss
+      id: check
+      shell: bash
+      working-directory: ${{ inputs.directory }}
+      env:
+        BASE: ${{ inputs.base }}
+        PYTHON_PROGRAM: ${{ inputs.python }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        EVENT: ${{ github.event_name }}
+      run: |
+        set -euo pipefail
+        case "$FAIL_ON" in never|weak-check|any) ;; *) echo "::error::fail-on must be never, weak-check or any"; exit 1 ;; esac
+        args=(--json --markdown "$RUNNER_TEMP/mutebug.md")
+        if [ -z "$BASE" ] && [ "$EVENT" = pull_request ]; then
+          # GitHub checks out the pull request merged into its base, so the first parent is the
+          # base, and the difference is exactly what the pull request changes
+          git rev-parse --quiet --verify 'HEAD^1' >/dev/null || git fetch --quiet --no-tags --deepen=1
+          BASE='HEAD^1'
+        fi
+        [ -z "$BASE" ] || args+=(--base "$BASE")
+        [ -z "$PYTHON_PROGRAM" ] || args+=(--python "$PYTHON_PROGRAM")
+        code=0
+        "$RUNNER_TEMP/mutebug/bin/mutebug" "${args[@]}" . > "$RUNNER_TEMP/mutebug.json" 2> "$RUNNER_TEMP/mutebug.log" || code=$?
+        if [ "$code" -gt 1 ]; then
+          cat "$RUNNER_TEMP/mutebug.log"
+          echo "::error::MuteBug could not run. The reason is in the log of this step."
+          exit 1
+        fi
+        cat "$RUNNER_TEMP/mutebug.md" >> "$GITHUB_STEP_SUMMARY"
+        cat "$RUNNER_TEMP/mutebug.md"
+        count() { jq "[.findings[] | select($1)] | length" "$RUNNER_TEMP/mutebug.json"; }
+        echo "unnoticed=$(count '.group != null')" >> "$GITHUB_OUTPUT"
+        echo "weak=$(count '.group == "weak-check"')" >> "$GITHUB_OUTPUT"
+
+    - name: Comment on the pull request
+      if: inputs.comment == 'true' && github.event_name == 'pull_request'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        PR: ${{ github.event.pull_request.number }}
+        DIRECTORY: ${{ inputs.directory }}
+        UNNOTICED: ${{ steps.check.outputs.unnoticed }}
+      run: |
+        set -euo pipefail
+        # One comment per folder, updated on every push
+        mark="<!-- mutebug $(printf %s "$DIRECTORY" | tr -cd 'A-Za-z0-9/._-') -->"
+        { echo "$mark"; cat "$RUNNER_TEMP/mutebug.md"; } > "$RUNNER_TEMP/comment.md"
+        cannot() { echo "::notice::MuteBug can't comment here, as on pull requests from forks. The result is in the summary of this run."; exit 0; }
+        old=$(MARK="$mark" gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments" \
+          --jq '.[] | select(.user.type == "Bot" and (.body | startswith(env.MARK))) | .id' | head -1) || cannot
+        if [ -n "$old" ]; then
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$old" -F "body=@$RUNNER_TEMP/comment.md" --silent || cannot
+        elif [ "$UNNOTICED" -gt 0 ]; then
+          # Good news alone isn't worth a new comment
+          gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F "body=@$RUNNER_TEMP/comment.md" --silent || cannot
+        fi
+
+    - name: Decide
+      shell: bash
+      env:
+        FAIL_ON: ${{ inputs.fail-on }}
+        UNNOTICED: ${{ steps.check.outputs.unnoticed }}
+        WEAK: ${{ steps.check.outputs.weak }}
+      run: |
+        case "$FAIL_ON" in
+          any) bad=$UNNOTICED ;;
+          weak-check) bad=$WEAK ;;
+          *) bad=0 ;;
+        esac
+        [ "$bad" -eq 0 ] || { echo "::error::The tests miss $bad of the small bugs MuteBug tried."; exit 1; }

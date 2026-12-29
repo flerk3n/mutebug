@@ -1,0 +1,27 @@
+name: Try the action
+
+# Runs MuteBug's own GitHub Action on a sample project, for pull requests with the label
+# "try action". Not on every pull request, to save free minutes.
+on:
+  pull_request:
+    types: [synchronize, labeled]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  mutebug:
+    if: contains(github.event.pull_request.labels.*.name, 'try action')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund --ignore-scripts --legacy-peer-deps
+        working-directory: tests/samples/jest
+      - uses: ./
+        with:
+          directory: tests/samples/jest

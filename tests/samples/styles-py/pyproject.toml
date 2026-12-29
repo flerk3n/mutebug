@@ -1,0 +1,6 @@
+[project]
+name="app"
+version="0"
+[tool.pytest]
+pythonpath=["src"]
+asyncio_mode="auto"

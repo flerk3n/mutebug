@@ -1,0 +1,45 @@
+# Decisions
+
+- 2026-12-29: Chose test checking because AI-written tests are often weak, and it needs no servers.
+- 2026-12-29: Named it MuteBug. Package names and domains looked free; no trademark check was done.
+- 2026-12-29: Rust, so it installs as one program on Windows, macOS and Linux.
+- 2026-12-29: Start with JavaScript/TypeScript (Vitest, then Jest) and Python (pytest).
+- 2026-12-29: `tree-sitter` for all languages instead of `oxc` plus `tree-sitter`, so one engine covers every language.
+- 2026-12-29: Broken code is served from memory while tests run. No project copy, and source files are never touched.
+- 2026-12-29: Check many breaks inside one test run instead of restarting the tests for each, because restarts are the main cost.
+- 2026-12-29: One agent for the whole build, chosen by the owner to save allowance.
+- 2026-12-29: Stay local until Phase 0 passes, then create a private GitHub repository.
+- 2026-12-29: Endless loops are found by counting steps, not seconds, because some tests freeze the clock and busy computers are slow.
+- 2026-12-29: Vitest's saving of processed files is always off, because broken code could reach the user's own test runs.
+- 2026-12-29: A break that never fires again in a repeat gets a run of its own, because code may remember earlier results.
+- 2026-12-29: Phase 0 passed: 539 of 539 answers right.
+- 2026-12-29: No comparisons with other tools anywhere, by the owner's choice.
+- 2026-12-29: Broken code is handed out by each Vitest project's own file loader, because a Vite plugin only reaches the main project.
+- 2026-12-29: Coverage and parallel plugins are switched off during a run: one is slow, the other hides tests in other processes.
+- 2026-12-29: Tests watch a pipe held open by MuteBug and end when it closes. This works the same on all systems.
+- 2026-12-29: Pull requests test on Linux only; the label "all systems" adds Windows and macOS, to save free minutes.
+- 2026-12-29: A test isn't repeated for a break that gave it the same value every time. Only done where the code merely looks things up, so running it or not changes nothing else.
+- 2026-12-29: Tests over half a second aren't repeated in the main run. Quicker tests catch most breaks first; what is left gets a run of its own with only the tests in doubt.
+- 2026-12-29: Jest is steered through its own retry loop, by wrapping its test runner. This leaves the project's environment and settings alone.
+- 2026-12-29: Tests that fail in the main run are run again on untouched code, because comparing fast and separate runs can't show a mistake that both share.
+- 2026-12-29: Only say "tests got a different result and didn't notice" when that is certain. Otherwise say that the tests still passed.
+- 2026-12-29: The report is one file that works offline, with the fonts of the reader's own system, so nothing is ever loaded from the network.
+- 2026-12-29: One tool for agents instead of several, because each extra tool costs the agent attention on every task.
+- 2026-12-29: The agent protocol is written by hand (`src/agent.rs`). It needs four methods, and a library would bring in many dependencies.
+- 2026-12-29: `felt` (may differ) decides what to run again; `differed` (certainly differs) decides what to claim. They must not be mixed up.
+- 2026-12-29: The action compares with the first parent of GitHub's merge commit, which is exactly what the pull request changes.
+- 2026-12-29: The action never fails a check unless asked to, and doesn't comment only to share good news.
+- 2026-12-29: Values from a pull request reach scripts only through `env`, and code and test names are always shown as code, so they can't run or mention anyone.
+- 2026-12-29: A difference inside a longer condition is not called a weak check, because the rest of the condition can hide it.
+- 2026-12-29: Licence is FSL-1.1-ALv2, chosen by the owner: free for everyone, companies too, but not for a competing product. Each version becomes Apache 2.0 after two years. Say "source available", not "open source".
+- 2026-12-29: A broken test may take three times its usual time plus a second, so code that waits forever is caught quickly.
+- 2026-12-29: The first run repeats tests for about 4 seconds, then shares the rest out over several runs. Small changes stay in one run.
+- 2026-12-29: At most two test runs at once for JavaScript and one for Python, each with few processes. Six at once filled the memory of a 16 GB Mac, made slow tests fail for no reason, and disturbed Django tests.
+- 2026-12-29: Every test run is a process group of its own, and the whole group is stopped when it ends, however it ends.
+- 2026-12-29: In a run of its own, a slow test must fail twice to count as noticing, because it can also fail when the computer is busy.
+- 2026-12-29: Python runs use a fixed hash seed, so the order of sets can't change the answer.
+- 2026-12-29: Bug reports are welcome, code from outside isn't yet: paid extras need a clear agreement first.
+- 2026-12-29: Linux downloads use musl and Windows ones hold their C library, so they run without installing anything.
+- 2026-12-29: The action downloads only for an exact version tag. A branch may be newer than the last release, so it is built from source.
+- 2026-12-29: A tag makes a draft release; a person publishes it.
+- 2026-12-29: Files that no test runs are named once and don't count in the headline. On a real app they were 467 of 667 breaks and hid everything useful.

@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MuteBug report</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#ffffff, #23262d);
+  --side: light-dark(#f3f4f1, #1c1f25);
+  --ink: light-dark(#1d2430, #e4e7ea);
+  --soft: light-dark(#5b6472, #a3abb8);
+  --line: light-dark(#dcdfda, #3a3f49);
+  --heard: light-dark(#8fa3ad, #6f8593);
+  --silent: light-dark(#b8124f, #ff86ad);
+  --silent-wash: light-dark(#fdeaf1, #46293a);
+  --bare: light-dark(#8a5a00, #e5b45a);
+  --good: light-dark(#1f6b5c, #7ccab7);
+  --string: light-dark(#1f6b5c, #8fd0bf);
+  --word: light-dark(#3b4fa8, #a9b8ff);
+  --text: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --code: ui-monospace, "SF Mono", "Cascadia Code", Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 var(--text); display: grid; grid-template-rows: auto 1fr; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; text-align: start; }
+:focus-visible { outline: 2px solid var(--word); outline-offset: 2px; border-radius: 3px; }
+code, .code { font-family: var(--code); font-size: 13px; }
+
+header { padding: 22px 28px 0; border-bottom: 1px solid var(--line); }
+h1 { margin: 0; font-size: 26px; line-height: 1.2; font-weight: 650; letter-spacing: -.01em; text-wrap: balance; }
+.about { margin: 4px 0 0; color: var(--soft); }
+.strip { display: flex; align-items: center; gap: 14px; height: 84px; margin-top: 12px; overflow-x: auto; }
+.strip div { display: flex; align-items: center; height: 100%; flex: 1 1 0; gap: 1px; }
+.strip button { flex: 1 1 0; min-width: 3px; max-width: 14px; height: 100%; padding: 0; display: grid; place-items: center; border-radius: 0; }
+.strip i { width: 100%; min-width: 2px; max-width: 5px; border-radius: 3px; background: var(--heard); }
+.strip .missed i { height: 5px !important; max-width: none; background: var(--silent); }
+.strip .bare i { height: 5px !important; max-width: none; background: none; border: 1.5px solid var(--bare); }
+.strip [aria-current=true] { background: var(--silent-wash); }
+.strip span { cursor: default; }
+.key { margin: 0 0 14px; color: var(--soft); font-size: 13px; }
+
+main { display: grid; grid-template-columns: minmax(280px, 360px) 1fr; min-height: 0; }
+nav { background: var(--side); border-inline-end: 1px solid var(--line); overflow-y: auto; padding: 14px 0 24px; }
+nav input { width: calc(100% - 32px); margin: 0 16px 6px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--page); }
+nav h2 { margin: 18px 20px 2px; font-size: 15px; font-weight: 650; }
+nav p { margin: 0 20px 6px; color: var(--soft); font-size: 13px; }
+nav ul { list-style: none; margin: 0; padding: 0; }
+nav li button { display: block; width: 100%; padding: 7px 20px 8px; border-inline-start: 3px solid transparent; }
+nav li button:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+nav li button[aria-current=true] { background: var(--page); border-color: var(--silent); }
+nav li .what { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+nav li .where { color: var(--soft); font-size: 13px; }
+
+section { overflow: auto; padding: 18px 0 60px; }
+section h2 { margin: 0 28px 12px; font: 600 14px/1.4 var(--code); overflow-wrap: anywhere; }
+.row { display: grid; grid-template-columns: 64px 1fr; white-space: pre; line-height: 1.65; width: max-content; min-width: 100%; }
+.row b { font-weight: 400; color: var(--soft); text-align: end; padding-inline-end: 18px; user-select: none; }
+.row.has b { color: var(--silent); font-weight: 700; }
+.row.has.bare b { color: var(--bare); }
+.row.on { background: var(--silent-wash); }
+.gap { padding: 2px 0 2px 64px; color: var(--soft); }
+.s { color: var(--string); } .w { color: var(--word); } .c { color: var(--soft); font-style: italic; }
+del { color: var(--soft); text-decoration-color: var(--silent); text-decoration-thickness: 2px; }
+del.short { text-decoration: none; color: inherit; border: 1.5px dashed var(--silent); border-radius: 3px; padding: 0 4px; }
+ins { text-decoration: none; background: var(--silent); color: var(--page); border-radius: 3px; padding: 1px 5px; margin-inline-start: 4px; }
+.original ins { display: none; } .original del { text-decoration: none; color: inherit; border: 0; border-bottom: 2px solid var(--silent); border-radius: 0; padding: 0; }
+
+article { position: sticky; inset-inline-start: 0; margin: 0 0 14px 64px; padding: 14px 20px 16px 18px; max-width: 760px; width: calc(100cqw - 92px); border-inline-start: 3px solid var(--silent); }
+section { container-type: inline-size; }
+article p { margin: 0 0 10px; max-width: 68ch; }
+article .say { font-size: 16px; }
+article code { background: var(--side); border-radius: 4px; padding: 1px 5px; overflow-wrap: anywhere; }
+article ul { margin: 2px 0 12px; padding-inline-start: 18px; color: var(--soft); font-size: 13.5px; }
+article li { overflow-wrap: anywhere; }
+.do { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.do button { border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; }
+.do button:hover { border-color: var(--soft); }
+.do .main { background: var(--ink); color: var(--page); border-color: var(--ink); font-weight: 600; }
+.more { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+.more button { display: block; padding: 3px 0; color: var(--ink); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; }
+.more button:hover { text-decoration-color: currentColor; }
+.empty { padding: 40px 28px; max-width: 60ch; }
+.note { margin: 0 0 12px; font-size: 13.5px; color: var(--bare); }
+kbd { font: 12px var(--code); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
+@media (max-width: 820px) {
+  html, body { height: auto; }
+  header { padding: 18px 16px 0; }
+  main { grid-template-columns: 1fr; }
+  nav { border: 0; border-bottom: 1px solid var(--line); max-height: 44vh; }
+  .row { grid-template-columns: 44px 1fr; } .row b { padding-inline-end: 12px; }
+  article { margin-inline-start: 12px; width: calc(100cqw - 28px); }
+  section h2 { margin-inline: 16px; } .gap { padding-inline-start: 44px; }
+  .keys { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) { nav, section { scroll-behavior: smooth; } }
+</style>
+</head>
+<body>
+<header>
+  <h1></h1>
+  <p class="about"></p>
+  <div class="strip" role="group" aria-label="Every break that was tried"></div>
+  <p class="key"></p>
+</header>
+<main>
+  <nav aria-label="Breaks no test noticed"><input type="search" placeholder="Filter by file or code" aria-label="Filter by file or code"><div></div></nav>
+  <section tabindex="-1" aria-live="polite"></section>
+</main>
+<script id="data" type="application/json">/*DATA*/</script>
+<script>
+const report = JSON.parse(document.getElementById('data').textContent)
+const $ = (q, from = document) => from.querySelector(q)
+const el = (tag, props = {}, ...kids) => {
+  const e = Object.assign(document.createElement(tag), props)
+  e.append(...kids.filter((k) => k != null))
+  return e
+}
+const many = (n, one, more = one + 's') => `${n.toLocaleString('en')} ${n === 1 ? one : more}`
+const all = report.findings
+const quiet = all.filter((f) => f.group)
+const byId = new Map(all.map((f) => [f.id, f]))
+
+// ---- What to call things ----
+const GROUPS = [
+  ['Weak checks', 'Tests got a different result here and still passed.'],
+  ['Missing cases', 'Tests run this code, but none tries a case where the break matters.'],
+  ['Not noticed', 'Every test still passed with the code broken.'],
+  ['Not tested', 'No test runs this code at all.'],
+]
+const KINDS = ['weak-check', 'missing-case', 'not-noticed', 'not-tested']
+const groupOf = (f) => KINDS.indexOf(f.group)
+const parts = (f) => nodes(f.change)
+const nodes = (bits) => bits.map((b) => (typeof b === 'string' ? b : el('code', { textContent: b.code })))
+const plain = (bits) => bits.map((b) => (typeof b === 'string' ? b : `\`${b.code}\``)).join('')
+const visible = (s) => s.replace(/[\x00-\x1f]/g, (c) => `\\x${c.charCodeAt(0).toString(16).padStart(2, '0')}`)
+const forAgent = (f) =>
+  [
+    `MuteBug found a gap in the tests, at ${f.file}:${f.line}.`,
+    `${plain(f.change)}, and no test failed. ${f.outcome}`,
+    plain(f.idea),
+    f.examples.length ? `Tests that run this line:\n${f.examples.map((t) => `- ${visible(t)}`).join('\n')}` : '',
+    'Add or improve a test so that this change makes it fail. Keep the source code as it is, and say so if the change makes no real difference.',
+  ].filter(Boolean).join('\n\n')
+
+// ---- Code with a little colour ----
+const TOKENS = /(\/\/.*|#(?![\w{]).*|\/\*.*?\*\/)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)|\b(const|let|var|function|return|if|else|elif|for|while|do|break|continue|import|from|export|default|class|def|new|in|of|not|and|or|is|None|True|False|true|false|null|undefined|async|await|try|except|catch|finally|throw|raise|with|as|typeof|instanceof|lambda|yield|pass)\b/g
+const colour = (text) => {
+  const out = []
+  let at = 0
+  for (const m of text.matchAll(TOKENS)) {
+    out.push(text.slice(at, m.index), el('span', { className: m[1] ? 'c' : m[2] ? 's' : 'w', textContent: m[0] }))
+    at = m.index + m[0].length
+  }
+  return [...out, text.slice(at)]
+}
+
+// ---- State ----
+let current = null
+let showOriginal = false
+
+const codeLine = (file, n) => {
+  const text = report.files[file][n]
+  const row = el('div', { className: 'row code' }, el('b', { textContent: n }))
+  const here = quiet.filter((f) => f.file === file && f.line === n)
+  if (here.length) row.classList.add('has')
+  if (here.length && here.every((f) => f.result === 'not run')) row.classList.add('bare')
+  const line = el('span')
+  if (current?.file === file && current.line === n) {
+    row.classList.add('on')
+    row.classList.toggle('original', showOriginal)
+    const chars = [...text]
+    const end = current.end_line === n ? current.end_column - 1 : chars.length
+    line.append(...colour(chars.slice(0, current.column - 1).join('')))
+    const old = chars.slice(current.column - 1, end).join('')
+    line.append(el('del', { textContent: old, className: old.length < 4 ? 'short' : '' }))
+    line.append(el('ins', { textContent: current.new_code || 'removed' }))
+    line.append(...colour(chars.slice(end).join('')))
+  } else line.append(...colour(text))
+  row.append(line)
+  return row
+}
+
+const panel = (f) => {
+  const box = el('article', {}, el('p', { className: 'say' }, ...parts(f), '. ', f.outcome), el('p', {}, el('strong', { textContent: 'To catch it: ' }), ...nodes(f.idea)))
+  if (f.examples.length) {
+    const rest = (f.group === 'weak-check' ? f.affected : f.tests) - f.examples.length
+    const names = f.examples.map((t) => el('li', { textContent: visible(t) }))
+    box.append(el('div', { textContent: f.group === 'weak-check' ? 'Tests that could check more:' : 'Tests that run this line:' }), el('ul', {}, ...names, rest > 0 ? el('li', { textContent: `and ${rest} more` }) : null))
+  }
+  const copy = el('button', { className: 'main', textContent: 'Copy for your AI agent', onclick: copyIt })
+  const flip = el('button', { textContent: showOriginal ? 'Show the break' : 'Show the original', onclick: flipIt })
+  box.append(el('div', { className: 'do' }, copy, flip))
+  const others = quiet.filter((o) => o !== f && o.file === f.file && o.line === f.line)
+  if (others.length) box.append(el('div', { className: 'more' }, el('div', { textContent: 'Also not noticed on this line:' }), ...others.map((o) => el('button', { onclick: () => pick(o) }, ...parts(o)))))
+  return box
+}
+
+const showCode = () => {
+  const box = $('section')
+  const f = current
+  const rows = []
+  let last = 0
+  for (const n of Object.keys(report.files[f.file]).map(Number)) {
+    if (last && n !== last + 1) rows.push(el('div', { className: 'gap', textContent: `${many(n - last - 1, 'line')} hidden` }))
+    rows.push(codeLine(f.file, n))
+    if (n === f.line) rows.push(panel(f))
+    last = n
+  }
+  box.replaceChildren(el('h2', { textContent: f.file }), ...rows)
+}
+const pick = (f, scroll = true) => {
+  current = f
+  showOriginal = false
+  history.replaceState(null, '', `#${f.id}`)
+  showCode()
+  for (const b of document.querySelectorAll('[data-id]')) {
+    const on = b.dataset.id === String(f.id) || (b.closest('nav') && b.dataset.place === `${f.file}:${f.line}`)
+    b.setAttribute('aria-current', on)
+    if (on && scroll) b.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  }
+  if (scroll) $('.row.on')?.scrollIntoView({ block: 'center' })
+}
+const flipIt = () => {
+  showOriginal = !showOriginal
+  const at = $('section').scrollTop
+  showCode()
+  $('section').scrollTop = at
+}
+const copyIt = async () => {
+  const button = $('article .main')
+  try {
+    await navigator.clipboard.writeText(forAgent(current))
+    button.textContent = 'Copied'
+  } catch {
+    button.textContent = 'Your browser blocked copying'
+  }
+  setTimeout(() => (button.textContent = 'Copy for your AI agent'), 1600)
+}
+
+// ---- List: one entry per line of code, the most telling break first ----
+let shown = []
+const list = (filter = '') => {
+  const words = filter.toLowerCase().split(/\s+/).filter(Boolean)
+  const wanted = report.worst
+    .map((id) => byId.get(id))
+    .filter((f) => words.every((w) => `${f.file}:${f.line} ${f.before} ${f.after}`.toLowerCase().includes(w)))
+  shown = GROUPS.flatMap((_, i) => wanted.filter((f) => groupOf(f) === i))
+  const item = (f) => {
+    const n = quiet.filter((o) => o.file === f.file && o.line === f.line).length
+    const b = el('button', { onclick: () => pick(f) }, el('span', { className: 'what' }, ...parts(f)), el('span', { className: 'where', textContent: `${f.file}, line ${f.line}${n > 1 ? `, and ${n - 1} more here` : ''}` }))
+    Object.assign(b.dataset, { id: f.id, place: `${f.file}:${f.line}` })
+    if (current) b.setAttribute('aria-current', current.file === f.file && current.line === f.line)
+    return el('li', {}, b)
+  }
+  const groups = GROUPS.map(([name, about], i) => [name, about, shown.filter((f) => groupOf(f) === i)]).filter((g) => g[2].length)
+  $('nav div').replaceChildren(
+    ...groups.flatMap(([name, about, items]) => [el('h2', { textContent: `${name} (${items.length})` }), el('p', { textContent: about }), el('ul', {}, ...items.map(item))]),
+    ...(shown.length || !quiet.length ? [] : [el('p', { textContent: 'Nothing matches that filter.' })]),
+  )
+}
+
+// ---- Top ----
+$('h1').textContent = report.headline
+document.title = `${$('h1').textContent} in ${report.project}`
+$('.about').textContent = report.about
+const most = Math.log2(2 + Math.max(0, ...all.map((f) => f.tests)))
+const byFile = Map.groupBy ? Map.groupBy(all, (f) => f.file) : all.reduce((m, f) => m.set(f.file, [...(m.get(f.file) ?? []), f]), new Map())
+for (const [file, items] of byFile) {
+  const box = el('div', { title: file })
+  box.style.flexGrow = items.length
+  for (const f of items) {
+    const heard = f.result === 'caught'
+    const bar = el('i')
+    bar.style.height = `${14 + 58 * (Math.log2(2 + f.tests) / most)}px`
+    const words = `${f.file}, line ${f.line}: ${plain(f.change)}. ${heard ? 'Noticed.' : f.outcome}`
+    const b = el(heard ? 'span' : 'button', { className: heard ? '' : f.result === 'missed' ? 'missed' : 'bare', title: words }, bar)
+    if (heard) b.style.cssText = 'flex:1 1 0;min-width:3px;max-width:14px;height:100%;display:grid;place-items:center'
+    else {
+      b.dataset.id = f.id
+      b.setAttribute('aria-label', words)
+      b.tabIndex = -1
+      b.onclick = () => pick(f)
+    }
+    box.append(b)
+  }
+  $('.strip').append(box)
+}
+$('.key').append('Each bar is one break. The taller it is, the more tests ran that code. ', quiet.length ? 'Flat means no test noticed. ' : '')
+if (quiet.length) {
+  const k = (t) => el('kbd', { textContent: t })
+  $('.key').append(el('span', { className: 'keys' }, k('↑'), ' ', k('↓'), ' to move, ', k('b'), ' to compare, ', k('c'), ' to copy, ', k('/'), ' to filter.'))
+}
+for (const n of report.notes) $('.key').before(el('p', { className: 'note', textContent: n }))
+
+if (quiet.length) {
+  list()
+  pick(quiet.find((f) => `#${f.id}` === location.hash) ?? shown[0], Boolean(location.hash))
+  if (!location.hash) $('.row.on')?.scrollIntoView({ block: 'center' })
+} else {
+  $('nav').hidden = true
+  $('main').style.gridTemplateColumns = '1fr'
+  $('section').append(el('p', { className: 'empty', textContent: all.length ? 'Every break made at least one test fail. That is what good tests do.' : 'None of the changed lines hold code that MuteBug can break. Change some code, or check whole files with --all.' }))
+}
+$('nav input').oninput = (e) => list(e.target.value)
+addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey || !quiet.length) return
+  const typing = e.target.matches('input')
+  if (e.key === 'Escape' && typing) return e.target.blur()
+  if (e.key === '/' && !typing) return e.preventDefault(), $('nav input').focus()
+  const step = { ArrowDown: 1, ArrowUp: -1, ...(!typing && { j: 1, k: -1 }) }[e.key]
+  if (step && shown.length) {
+    e.preventDefault()
+    const at = shown.findIndex((f) => f.file === current.file && f.line === current.line)
+    pick(shown[Math.max(0, Math.min(shown.length - 1, at + step))])
+  } else if (!typing && e.key === 'b') flipIt()
+  else if (!typing && e.key === 'c') copyIt()
+})
+</script>
+</body>
+</html>

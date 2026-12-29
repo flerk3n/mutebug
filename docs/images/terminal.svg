@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="933" height="510" viewBox="0 0 933 510" role="img">
+<title>MuteBug in a terminal</title>
+<desc>5 of 14 breaks went unnoticed
+shop, changes since the last commit. 3 tests, 0.7 seconds.
+
+  ▇▇▇▇__▆▆▆_▆__▆
+
+src/shipping.ts:10  Weak check
+  const days = order.express ? 1 : 3
+               ^^^^^^^^^^^^^
+  Made `order.express` always false. 1 test got a different result here and still passed.
+  To catch it: Check more of the result in the test that already gets a different one.
+
+src/shipping.ts:5  Missing case
+  if (order.total &gt;= 50 &amp;&amp; !order.express) return 0
+                           ^^^^^^^^^^^^^^
+  Made `!order.express` always true. 1 test runs this code, but it doesn&#x27;t try a case where that matters.
+  To catch it: Try a case where only `!order.express` is false.
+
+src/shipping.ts:6  Missing case
+  return order.express ? 15 : 5
+         ^^^^^^^^^^^^^
+  Made `order.express` always false. 1 test runs this code, but it doesn&#x27;t try a case where that matters.
+  To catch it: Try a case where `order.express` is true, and check the result.</desc>
+<style>
+text { font: 14px ui-monospace, "SF Mono", "Cascadia Code", Consolas, "Liberation Mono", monospace; white-space: pre; fill: #1d2430 }
+rect { fill: #f3f4f1; stroke: #dcdfda }
+.b { font-weight: 700 } .d { fill: #5b6472 } .p { fill: #b8124f } .y { fill: #8a5a00 } .g { fill: #1f6b5c } .c { fill: #3b4fa8 }
+@media (prefers-color-scheme: dark) {
+  text { fill: #e4e7ea } rect { fill: #1c1f25; stroke: #3a3f49 }
+  .d { fill: #a3abb8 } .p { fill: #ff86ad } .y { fill: #e5b45a } .g { fill: #7ccab7 } .c { fill: #a9b8ff }
+}
+</style>
+<rect x=".5" y=".5" width="932" height="509" rx="10"/>
+<text y="38"><tspan x="24.0" textLength="244.5" class="b p">5 of 14 breaks went unnoticed</tspan></text>
+<text y="59"><tspan x="24.0" textLength="488.9" class="d">shop, changes since the last commit. 3 tests, 0.7 seconds.</tspan></text>
+<text y="80"></text>
+<text y="101"><tspan x="24.0" textLength="50.6">  ▇▇▇▇</tspan><tspan x="74.6" textLength="8.4" class="p">_</tspan><tspan x="83.0" textLength="8.4" class="p">_</tspan><tspan x="91.4" textLength="25.3">▆▆▆</tspan><tspan x="116.7" textLength="8.4" class="p">_</tspan><tspan x="125.2" textLength="8.4">▆</tspan><tspan x="133.6" textLength="8.4" class="p">_</tspan><tspan x="142.0" textLength="8.4" class="p">_</tspan><tspan x="150.4" textLength="8.4">▆</tspan></text>
+<text y="122"></text>
+<text y="143"><tspan x="24.0" textLength="151.7" class="b">src/shipping.ts:10</tspan><tspan x="175.7" textLength="16.9">  </tspan><tspan x="192.6" textLength="84.3" class="p">Weak check</tspan></text>
+<text y="164"><tspan x="24.0" textLength="303.5">  const days = order.express ? 1 : 3</tspan></text>
+<text y="185"><tspan x="24.0" textLength="126.4">               </tspan><tspan x="150.4" textLength="109.6" class="p">^^^^^^^^^^^^^</tspan></text>
+<text y="206"><tspan x="24.0" textLength="59.0">  Made </tspan><tspan x="83.0" textLength="126.4" class="c">`order.express`</tspan><tspan x="209.5" textLength="564.8"> always false. 1 test got a different result here and still passed.</tspan></text>
+<text y="227"><tspan x="24.0" textLength="16.9">  </tspan><tspan x="40.9" textLength="101.2" class="d">To catch it:</tspan><tspan x="142.0" textLength="607.0"> Check more of the result in the test that already gets a different one.</tspan></text>
+<text y="248"></text>
+<text y="269"><tspan x="24.0" textLength="143.3" class="b">src/shipping.ts:5</tspan><tspan x="167.3" textLength="16.9">  </tspan><tspan x="184.2" textLength="101.2" class="p">Missing case</tspan></text>
+<text y="290"><tspan x="24.0" textLength="429.9">  if (order.total &gt;= 50 &amp;&amp; !order.express) return 0</tspan></text>
+<text y="311"><tspan x="24.0" textLength="227.6">                           </tspan><tspan x="251.6" textLength="118.0" class="p">^^^^^^^^^^^^^^</tspan></text>
+<text y="332"><tspan x="24.0" textLength="59.0">  Made </tspan><tspan x="83.0" textLength="134.9" class="c">`!order.express`</tspan><tspan x="217.9" textLength="691.3"> always true. 1 test runs this code, but it doesn&#x27;t try a case where that matters.</tspan></text>
+<text y="353"><tspan x="24.0" textLength="16.9">  </tspan><tspan x="40.9" textLength="101.2" class="d">To catch it:</tspan><tspan x="142.0" textLength="193.9"> Try a case where only </tspan><tspan x="335.9" textLength="134.9" class="c">`!order.express`</tspan><tspan x="470.8" textLength="84.3"> is false.</tspan></text>
+<text y="374"></text>
+<text y="395"><tspan x="24.0" textLength="143.3" class="b">src/shipping.ts:6</tspan><tspan x="167.3" textLength="16.9">  </tspan><tspan x="184.2" textLength="101.2" class="p">Missing case</tspan></text>
+<text y="416"><tspan x="24.0" textLength="261.3">  return order.express ? 15 : 5</tspan></text>
+<text y="437"><tspan x="24.0" textLength="75.9">         </tspan><tspan x="99.9" textLength="109.6" class="p">^^^^^^^^^^^^^</tspan></text>
+<text y="458"><tspan x="24.0" textLength="59.0">  Made </tspan><tspan x="83.0" textLength="126.4" class="c">`order.express`</tspan><tspan x="209.5" textLength="699.7"> always false. 1 test runs this code, but it doesn&#x27;t try a case where that matters.</tspan></text>
+<text y="479"><tspan x="24.0" textLength="16.9">  </tspan><tspan x="40.9" textLength="101.2" class="d">To catch it:</tspan><tspan x="142.0" textLength="151.7"> Try a case where </tspan><tspan x="293.8" textLength="126.4" class="c">`order.express`</tspan><tspan x="420.2" textLength="261.3"> is true, and check the result.</tspan></text>
+</svg>
