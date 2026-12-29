@@ -42,4 +42,6 @@
 - 2026-12-29: Linux downloads use musl and Windows ones hold their C library, so they run without installing anything.
 - 2026-12-29: The action downloads only for an exact version tag. A branch may be newer than the last release, so it is built from source.
 - 2026-12-29: A tag makes a draft release; a person publishes it.
+- 2026-12-29: One npm package holds the programs for all systems (6 MB) instead of one package each, so there is only one to publish and nothing can be missing.
+- 2026-12-29: npm and PyPI trust `publish.yml` in this repository, so no password or token is stored anywhere.
 - 2026-12-29: Files that no test runs are named once and don't count in the headline. On a real app they were 467 of 667 breaks and hid everything useful.

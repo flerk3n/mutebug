@@ -1,6 +1,6 @@
 [package]
 name = "mutebug"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 description = "Finds the bugs your tests stay silent about"
 license = "FSL-1.1-ALv2"

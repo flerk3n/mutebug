@@ -13,17 +13,32 @@ All three tests of this shop pass. But if someone broke the rule that express or
 - Your files are never edited; the broken versions exist only in memory
 - Small changes take seconds, because many breaks share one test run ([measured](bench/RESULTS.md))
 
+## Try it
+
+In a project with changes that aren't on your main branch yet:
+
+```sh
+npx mutebug        # if you have Node, for Vitest and Jest
+uvx mutebug        # if you have uv, for pytest
+```
+
+Both download MuteBug and run it, without installing anything for good. They run the same program, so either one works for every kind of project.
+
 ## Install
 
-Download the file for your computer from the [latest release](https://github.com/flerk3n/mutebug/releases/latest), unpack it, and put `mutebug` in a folder on your `PATH`.
+To have the short command `mutebug` everywhere, choose one:
 
-On a Mac, the first start may be blocked, because the program isn't signed by Apple yet. `xattr -d com.apple.quarantine mutebug` allows it.
+```sh
+npm install --global mutebug
+uv tool install mutebug
+pipx install mutebug
+```
 
-Or, if you have [Rust](https://rustup.rs): `cargo install --git https://github.com/flerk3n/mutebug`
+There are also [downloads](https://github.com/flerk3n/mutebug/releases/latest) that need neither Node nor Python to install. On a Mac, the first start of a download may be blocked, because the program isn't signed by Apple yet. `xattr -d com.apple.quarantine mutebug` allows it.
 
 ## Use it
 
-In a project with changes that aren't on your main branch yet:
+MuteBug is a command you type in a terminal, inside your project:
 
 ```sh
 mutebug            # show the results here
@@ -49,6 +64,8 @@ It ends with 0 if your tests noticed everything, 1 if something went unnoticed, 
 ## Use it with an AI agent
 
 Your agent can ask MuteBug what its tests miss, improve them, and check again.
+
+[Install](#install) MuteBug first, so that the agent can start it.
 
 - **Claude Code:** `claude mcp add mutebug -- mutebug mcp`
 - **Codex:** `codex mcp add mutebug -- mutebug mcp`
@@ -78,7 +95,7 @@ jobs:
       - uses: actions/checkout@v4
       # Install your project here, as for running its tests
       - run: npm ci
-      - uses: flerk3n/mutebug@v0.1.0
+      - uses: flerk3n/mutebug@v0.1.1
 ```
 
 | Setting | What it does |

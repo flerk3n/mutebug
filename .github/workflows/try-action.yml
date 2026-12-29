@@ -38,7 +38,7 @@ jobs:
           node-version: 22
       - run: npm install --no-audit --no-fund --ignore-scripts --legacy-peer-deps
         working-directory: tests/samples/jest
-      - uses: flerk3n/mutebug@v0.1.0
+      - uses: flerk3n/mutebug@v0.1.0 # the last release
         id: mutebug
         with:
           directory: tests/samples/jest

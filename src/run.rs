@@ -895,6 +895,7 @@ fn find_python(dir: &Path) -> PathBuf {
         .map(|v| v.join(inside))
         .chain(set("CONDA_PREFIX").map(|c| c.join(conda)))
         .find(|p| p.is_file())
+        .or_else(|| past_our_own(&std::env::current_exe().ok()?, &std::env::var_os("PATH")?))
         .unwrap_or_else(|| {
             if cfg!(windows) {
                 "python".into()
@@ -902,4 +903,48 @@ fn find_python(dir: &Path) -> PathBuf {
                 "python3".into()
             }
         })
+}
+
+/// `uvx` and `pipx` give MuteBug an environment of its own, which has a Python but no pytest, and
+/// `uvx` puts it first on the PATH. The user's Python is then the next one.
+fn past_our_own(program: &Path, path: &std::ffi::OsStr) -> Option<PathBuf> {
+    let (python, pytest) = if cfg!(windows) {
+        ("python.exe", "pytest.exe")
+    } else {
+        ("python3", "pytest")
+    };
+    let ours = real(program.parent()?).ok()?;
+    if !ours.join(python).is_file() || ours.join(pytest).is_file() {
+        return None;
+    }
+    std::env::split_paths(path)
+        .filter(|d| real(d).is_ok_and(|d| d != ours))
+        .map(|d| d.join(python))
+        .find(|p| p.is_file())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn finds_the_python_of_the_user() {
+        let temp = tempfile::tempdir().unwrap();
+        let (python, pytest) = if cfg!(windows) {
+            ("python.exe", "pytest.exe")
+        } else {
+            ("python3", "pytest")
+        };
+        let [ours, theirs] = ["ours", "theirs"].map(|d| temp.path().join(d));
+        for d in [&ours, &theirs] {
+            fs::create_dir(d).unwrap();
+            fs::write(d.join(python), "").unwrap();
+        }
+        let path = std::env::join_paths([&ours, &theirs]).unwrap();
+        let program = ours.join("mutebug");
+        assert_eq!(past_our_own(&program, &path), Some(theirs.join(python)));
+        // Installed next to pytest, that Python is the right one
+        fs::write(ours.join(pytest), "").unwrap();
+        assert_eq!(past_our_own(&program, &path), None);
+    }
 }

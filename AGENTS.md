@@ -17,7 +17,7 @@ Command-line tool that finds bugs your tests stay silent about. It breaks only t
 - Run: `cargo run --release -- --help`
 - Test: `cargo test` (end-to-end tests need `uv` and `npm`)
 - Other systems: add the label "all systems" to a pull request, once per phase
-- Downloads: the label "try release" builds them; a tag such as `v0.1.0` also makes a draft release
+- Downloads: the label "try release" builds them; a tag such as `v0.1.0` also makes a draft release, and publishing that starts `publish.yml`
 - Lint: `cargo fmt --check` and `cargo clippy --all-targets -- -D warnings`
 
 ## Folders
@@ -27,6 +27,7 @@ Command-line tool that finds bugs your tests stay silent about. It breaks only t
 - `tests/`: end-to-end tests and small sample projects
 - `action.yml`: the GitHub Action; the label "try action" tests it on a sample
 - `bench/`: measurements and the script for the times
+- `packages/`: makes the npm package and the Python wheels from the downloads
 - `scripts/`: licence notices for the downloads, and the terminal picture in the README
 - `docs/`: the living documents above
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- `npx mutebug` and `uvx mutebug` run it without installing anything first
+- Started with `uvx` or `pipx`, it finds a pytest that is installed on the computer itself
+
 ## 0.1.0
 
 The first release.

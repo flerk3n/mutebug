@@ -107,6 +107,14 @@ jobs:
           pattern: packed-*
           merge-multiple: true
           path: packed
+      - uses: actions/checkout@v4
+        with:
+          path: source
+      - name: Make the packages for npm and PyPI
+        run: |
+          python3 source/packages/build.py packed packages
+          (cd packages && npm pack ./npm)
+          mv packages/*.tgz packages/wheels/*.whl packed
       - name: Make a draft release
         env:
           GH_TOKEN: ${{ github.token }}
