@@ -3,6 +3,7 @@
 Last updated: 2026-12-29
 
 - **Done:** 0.1.1 is public on GitHub, npm and PyPI. `npx mutebug`, `uvx mutebug`, the downloads and the action were all tried from the internet.
+- **Website:** https://mutebug.flerk3n.com, in the private repository `flerk3n/mutebug-site`.
 - **Half-finished:** nothing.
 - **Next:** hear from the first users. Then faster checks of component tests, and signing for macOS.
 - **To release:** raise the version in `Cargo.toml`, add it to `CHANGELOG.md`, and update the version of the action in `README.md`. Merge, push the tag, check the draft release, and publish it. PyPI follows by itself.

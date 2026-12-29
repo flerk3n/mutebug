@@ -1,6 +1,6 @@
 # MuteBug
 
-Finds the bugs your tests stay silent about.
+Finds the bugs your tests stay silent about. [Try it in your browser](https://mutebug.flerk3n.com)
 
 MuteBug breaks the lines you changed, one small way at a time, and runs your tests. If they all still pass, it tells you: a real bug there would go unnoticed too.
 
@@ -10,7 +10,7 @@ All three tests of this shop pass. But if someone broke the rule that express or
 
 - Works with **Vitest** (2 or newer), **Jest** (27 or newer) and **pytest**, on Windows, macOS and Linux
 - No setup, no account, and your code never leaves your computer
-- Your files are never edited; the broken versions exist only in memory
+- Your source files are never edited; your tests get a broken copy while they run
 - Small changes take seconds, because many breaks share one test run ([measured](bench/RESULTS.md))
 
 ## Try it

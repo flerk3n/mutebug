@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DOWNLOADS, OUT = Path(sys.argv[1]), Path(sys.argv[2])
 VERSION = re.search(r'^version = "(.+)"', (ROOT / "Cargo.toml").read_text(), re.M)[1]
 PAGE = "https://github.com/flerk3n/mutebug"
+SITE = "https://mutebug.flerk3n.com"
 ABOUT = "Finds the bugs your tests stay silent about"
 WORDS = ["testing", "mutation-testing", "vitest", "jest", "pytest", "test-quality", "mcp"]
 SYSTEMS = {
@@ -64,7 +65,7 @@ package = {
     "version": VERSION,
     "description": ABOUT,
     "keywords": WORDS,
-    "homepage": f"{PAGE}#readme",
+    "homepage": SITE,
     "bugs": f"{PAGE}/issues",
     "repository": {"type": "git", "url": f"git+{PAGE}.git"},
     "license": "FSL-1.1-ALv2",
@@ -84,7 +85,8 @@ License-Expression: FSL-1.1-ALv2
 License-File: LICENSE.md
 License-File: NOTICES.md
 Keywords: {",".join(WORDS)}
-Project-URL: Homepage, {PAGE}
+Project-URL: Homepage, {SITE}
+Project-URL: Source, {PAGE}
 Project-URL: Issues, {PAGE}/issues
 Requires-Python: >=3.8
 Description-Content-Type: text/markdown
