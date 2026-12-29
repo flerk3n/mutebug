@@ -24,7 +24,9 @@ jobs:
         include:
           - os: ubuntu-latest
             targets: x86_64-unknown-linux-musl aarch64-unknown-linux-musl
-          - os: macos-latest
+          # GitHub can run out of Macs with Apple silicon. The repository variable MAC can then
+          # name another kind, such as macos-15-intel
+          - os: ${{ vars.MAC || 'macos-latest' }}
             targets: aarch64-apple-darwin x86_64-apple-darwin
           - os: windows-latest
             targets: x86_64-pc-windows-msvc
@@ -63,6 +65,10 @@ jobs:
           pip install --quiet pytest
           if [ "$RUNNER_OS" = Linux ]; then sudo apt-get update -qq && sudo apt-get install -qq -y qemu-user >/dev/null; fi
           for target in $TARGETS; do
+            if [ "$target $(uname -m)" = "aarch64-apple-darwin x86_64" ]; then
+              echo "::warning::An Intel Mac can't run the version for Apple silicon. Try it by hand before publishing."
+              continue
+            fi
             with=
             [ "$target" != aarch64-unknown-linux-musl ] || with=qemu-aarch64
             $with "target/$target/release/mutebug" --version
@@ -121,7 +127,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest, "${{ vars.MAC || 'macos-latest' }}"]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     defaults:
