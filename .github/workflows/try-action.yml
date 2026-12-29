@@ -25,3 +25,27 @@ jobs:
       - uses: ./
         with:
           directory: tests/samples/jest
+
+  # The last release, as other projects use it: this one downloads MuteBug
+  released:
+    if: contains(github.event.pull_request.labels.*.name, 'try action')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund --ignore-scripts --legacy-peer-deps
+        working-directory: tests/samples/jest
+      - uses: flerk3n/mutebug@v0.1.0
+        id: mutebug
+        with:
+          directory: tests/samples/jest
+          # Nothing at all, so that every line counts as changed
+          base: 4b825dc642cb6eb9a060e54bf8d69288fbee4904
+          comment: "false"
+      - name: It must have found something
+        run: test "$UNNOTICED" -gt 0
+        env:
+          UNNOTICED: ${{ steps.mutebug.outputs.unnoticed }}
