@@ -95,8 +95,69 @@ jobs:
           path: packed
           retention-days: 7
 
-  draft:
+  packages:
     needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: packed-*
+          merge-multiple: true
+          path: packed
+      - name: Make the packages for npm and PyPI
+        run: |
+          python3 packages/build.py packed made
+          (cd made && npm pack ./npm)
+          mv made/*.tgz made/wheels/*.whl packed
+      - uses: actions/upload-artifact@v4
+        with:
+          name: everything
+          path: packed
+          retention-days: 7
+
+  try-packages:
+    needs: packages
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: everything
+          path: packed
+      - name: Run them as a user would
+        run: |
+          # pytest is only in the computer's own Python, which uvx hides
+          pip install --quiet uv pytest
+          cp packed/mutebug-*.tgz tests/samples/python/mutebug.tgz
+          cd tests/samples/python
+          check() {
+            code=0
+            "$@" > said.txt 2> why.txt || code=$?
+            head -3 said.txt
+            if [ "$code" != 1 ] || ! grep -q 'breaks went unnoticed' said.txt; then cat why.txt; return 1; fi
+          }
+          echo "npx"
+          check npx --yes --package=./mutebug.tgz mutebug --all src
+          echo "uvx"
+          check uvx --no-index --find-links ../../../packed mutebug --all src
+
+  draft:
+    needs: [packages, try-packages]
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
@@ -104,17 +165,8 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          pattern: packed-*
-          merge-multiple: true
+          name: everything
           path: packed
-      - uses: actions/checkout@v4
-        with:
-          path: source
-      - name: Make the packages for npm and PyPI
-        run: |
-          python3 source/packages/build.py packed packages
-          (cd packages && npm pack ./npm)
-          mv packages/*.tgz packages/wheels/*.whl packed
       - name: Make a draft release
         env:
           GH_TOKEN: ${{ github.token }}
