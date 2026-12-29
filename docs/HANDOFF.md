@@ -2,9 +2,12 @@
 
 Last updated: 2026-12-29
 
-- **Done:** version 0.1.0 can be downloaded for five kinds of computers. Tried in the real Claude Code (5 gaps found and closed), with a React app (bulletproof-react) and a Django project (django-taggit). Memory use and leftover processes fixed. The name looked free on npm, PyPI, crates.io, Homebrew and GitHub.
+- **Done:** 0.1.1 is public on GitHub, npm and PyPI. `npx mutebug`, `uvx mutebug`, the downloads and the action were all tried from the internet.
 - **Half-finished:** nothing.
-- **Next:** `npx mutebug` and `uvx mutebug`. Then signing for macOS, and faster checks of component tests.
+- **Next:** hear from the first users. Then faster checks of component tests, and signing for macOS.
+- **To release:** raise the version in `Cargo.toml`, add it to `CHANGELOG.md`, and update the version of the action in `README.md`. Merge, push the tag, check the draft release, and publish it. PyPI follows by itself.
+- **npm, once:** right before the next release, the owner adds a trusted publisher in the package's settings on npm (GitHub Actions, `flerk3n/mutebug`, `publish.yml`, allowed to `npm publish`). It expires if nothing is published within 2 days. Then set the repository variable `NPM_READY` to `true`.
+- **If GitHub has no Mac free:** set the repository variable `MAC` to `macos-15-intel`, and try the Apple silicon version by hand.
 - **Known problems:**
   - A test that only sometimes catches a break, because of timing, can give a different answer each run.
   - Breaks that only a slow test (over half a second) can decide need a run each. One 6-second test made up most of the time on the owner's app.

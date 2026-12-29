@@ -1,6 +1,6 @@
 # Plan
 
-Current milestone: **Phase 6**
+Current milestone: **Phase 7**, after hearing from the first users
 
 - [x] **Phase 0: Prototype and proof** (passed, see `bench/RESULTS.md`)
   - [x] Break changed lines in Vitest and pytest projects
@@ -28,11 +28,11 @@ Current milestone: **Phase 6**
   - [x] GitHub Action (`action.yml`) with one short comment that is kept up to date
   - [x] Tried on a real pull request; the label "try action" runs it again
   - [x] Can make the check fail, if the project wants that
-- [ ] **Phase 6: Release** (current)
+- [x] **Phase 6: Release**
   - [x] Licence
   - [x] Tried on a real app
   - [x] Downloads for Windows, macOS and Linux, so nobody needs Rust; the action uses them
   - [x] README with pictures of a real run, and a benchmark of this version
   - [x] Public repository and first release
-  - [ ] `npx mutebug` and `uvx mutebug` (needs the owner's npm and PyPI accounts)
+  - [x] `npx mutebug` and `uvx mutebug`
 - [ ] **Phase 7: Money.** MuteBug itself stays free, companies included (FSL). Paid extras, such as team features, come later

@@ -2,7 +2,7 @@
 
 Command-line tool that finds bugs your tests stay silent about. It breaks only the lines you changed, one small way at a time, and reports the breaks no test noticed.
 
-**Status:** Phase 6, release. See `docs/HANDOFF.md`.
+**Status:** 0.1.1 is public. See `docs/HANDOFF.md`.
 
 ## Read first
 - `docs/HANDOFF.md`: where the last session stopped and what is next
